@@ -81,15 +81,20 @@ jobs:
             echo 'The tag must match package.json version.' >&2
             exit 1
           fi
-          if result=$(npm view "$name@$version" version --json 2>&1); then
+          # Only stdout is parsed: npm writes warnings to stderr.
+          if result=$(npm view "$name@$version" version --json 2>/dev/null); then
+            result=$(tr -d '[:space:]' <<<"$result")
             if [[ "$result" == "\"$version\"" ]]; then
               echo 'This version already exists on npm.'
               echo 'publish=false' >> "$GITHUB_OUTPUT"
+            elif [[ -z "$result" || "$result" == *'"code":"E404"'* ]]; then
+              # The package exists but not this version.
+              echo 'publish=true' >> "$GITHUB_OUTPUT"
             else
               echo 'Unexpected npm registry response.' >&2
               exit 1
             fi
-          elif [[ "$result" == *'"code": "E404"'* ]]; then
+          elif npm view "$name@$version" version --json 2>&1 | grep -q '"code": "E404"'; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           else
             echo 'Could not verify whether the version exists on npm.' >&2
