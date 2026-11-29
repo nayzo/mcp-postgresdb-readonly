@@ -1,31 +1,24 @@
-# ── Stage 1: build ────────────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
-
-COPY package*.json ./
-RUN npm ci
-
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY tsconfig.json ./
+COPY scripts/ ./scripts/
 COPY src/ ./src/
-
 RUN npm run build
 
-# ── Stage 2: production ────────────────────────────────────────────────────────
-FROM node:22-alpine AS production
+FROM node:24-alpine AS production
 
 WORKDIR /app
-
 ENV NODE_ENV=production
+LABEL org.opencontainers.image.source="https://github.com/nayzo/mcp-postgresdb-readonly" \
+      org.opencontainers.image.licenses="MIT"
 
-COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-
+COPY package.json package-lock.json LICENSE ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 
+USER node
 EXPOSE 3000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://localhost:3000/health || exit 1
-
 CMD ["node", "dist/index.js"]
