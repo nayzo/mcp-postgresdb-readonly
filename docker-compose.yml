@@ -16,6 +16,10 @@ services:
       PORT: "3000"
       # Listen inside the container, but only publish the port on the host loopback.
       MCP_HTTP_HOST: "0.0.0.0"
+      # Private certificate authority for PostgreSQL TLS: uncomment with the volume below.
+      # NODE_EXTRA_CA_CERTS: /run/certs/postgres-ca.pem
+    # volumes:
+    #   - ./certs/postgres-ca.pem:/run/certs/postgres-ca.pem:ro
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:

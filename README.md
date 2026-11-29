@@ -123,6 +123,10 @@ For Docker, copy `.env.dist` to `.env`, fill in the database settings, and set `
 
 For remote clients, terminate TLS on a trusted reverse proxy. Set `MCP_AUTH_TOKEN` on the backend and `MCP_ALLOWED_HOSTS` to the public hostname, for example `mcp.example.com`, and forward the original `Host` and `Authorization` headers. An [nginx template](.docker/nginx.conf) is included. Install valid certificates before enabling the template. Keep the backend unreachable from outside the proxy and never send a bearer token to a remote plain HTTP endpoint.
 
+The sample `.docker/nginx.conf` limits each client to 10 requests per second (burst 20) and 10 concurrent connections, and returns 429 beyond that. Adjust these limits to your traffic, or enforce equivalent limits in your load balancer or API gateway.
+
+If PostgreSQL uses a private certificate authority, mount its PEM file read only and point `NODE_EXTRA_CA_CERTS` to the path inside the container. `docker-compose.yml` contains a commented example using `/run/certs/postgres-ca.pem`.
+
 The client connects to `https://mcp.example.com/mcp` with `Authorization: Bearer <token>`. For Claude Code, start with a private shell environment containing `MCP_AUTH_TOKEN`:
 
 ```sh
