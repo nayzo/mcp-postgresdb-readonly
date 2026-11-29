@@ -5,17 +5,21 @@ services:
       dockerfile: Dockerfile
       target: production
     image: mcp-postgresdb-readonly:latest
-    container_name: mcp-postgresdb-readonly
     restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     env_file: .env
-    # PORT must always be set in HTTP mode, override even if .env has a different value
     environment:
       PORT: "3000"
-      NODE_ENV: "production"
+      # Listen inside the container, but only publish the port on the host loopback.
+      MCP_HTTP_HOST: "0.0.0.0"
     ports:
-      - "127.0.0.1:3000:3000"   # bind to loopback only, expose via nginx
+      - "127.0.0.1:3000:3000"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
       interval: 30s
       timeout: 5s
       retries: 3

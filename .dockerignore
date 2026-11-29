@@ -1,8 +1,9 @@
-.env
-.env.*
-!.env.dist
-node_modules/
-dist/
-.git/
-.idea/
-*.log
+**
+!LICENSE
+!package.json
+!package-lock.json
+!tsconfig.json
+!scripts/
+!scripts/make-bin-executable.mjs
+!src/
+!src/**
