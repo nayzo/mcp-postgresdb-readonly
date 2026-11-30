@@ -84,7 +84,8 @@ jobs:
           # Only stdout is parsed: npm writes warnings to stderr.
           if result=$(npm view "$name@$version" version --json 2>/dev/null); then
             result=$(tr -d '[:space:]' <<<"$result")
-            if [[ "$result" == "\"$version\"" ]]; then
+            # npm 11 returns a string, npm 12 returns an array.
+            if [[ "$result" == "\"$version\"" || "$result" == "[\"$version\"]" ]]; then
               echo 'This version already exists on npm.'
               echo 'publish=false' >> "$GITHUB_OUTPUT"
             elif [[ -z "$result" || "$result" == *'"code":"E404"'* ]]; then
